@@ -1,5 +1,6 @@
 import Image from "next/image";
 import ProductForm from "./product-form";
+import DeleteButton from "./delete-button";
 import { listProducts, type Product } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -70,14 +71,26 @@ export default async function Home() {
           ) : (
             <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
               {products.map((p) => (
-                <li key={p.id} className="flex items-start justify-between gap-4 px-4 py-3.5">
-                  <div className="min-w-0">
+                <li key={p.id} className="flex items-center gap-4 px-4 py-3.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.image_url ?? "/logo.png"}
+                    alt={p.image_url ? p.name : ""}
+                    loading="lazy"
+                    className={`h-16 w-16 shrink-0 rounded-lg bg-stone-100 ${
+                      p.image_url ? "object-cover" : "object-contain p-1 opacity-40"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">{p.name}</p>
                     {p.description && (
                       <p className="text-sm text-stone-600">{p.description}</p>
                     )}
                   </div>
-                  <p className="shrink-0 font-semibold text-pawon">{rupiah(p.price)}</p>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <p className="font-semibold text-pawon">{rupiah(p.price)}</p>
+                    <DeleteButton id={p.id} name={p.name} />
+                  </div>
                 </li>
               ))}
             </ul>

@@ -5,6 +5,7 @@ export type Product = {
   name: string;
   price: number;
   description: string;
+  image_url: string | null;
 };
 
 const globalForPg = globalThis as unknown as {
@@ -47,6 +48,11 @@ function ensureTable(): Promise<void> {
            created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
          )`
       )
+      .then(() =>
+        getPool().query(
+          "ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT"
+        )
+      )
       .then(() => undefined)
       .catch((err) => {
         globalForPg.pgReady = undefined; // coba lagi pada request berikutnya
@@ -59,7 +65,7 @@ function ensureTable(): Promise<void> {
 export async function listProducts(): Promise<Product[]> {
   await ensureTable();
   const { rows } = await getPool().query<Product>(
-    "SELECT id, name, price, description FROM products ORDER BY created_at DESC, id DESC"
+    "SELECT id, name, price, description, image_url FROM products ORDER BY created_at DESC, id DESC"
   );
   return rows;
 }
@@ -67,15 +73,26 @@ export async function listProducts(): Promise<Product[]> {
 export async function insertProduct(
   name: string,
   price: number,
-  description: string
+  description: string,
+  imageUrl: string | null = null
 ): Promise<void> {
   await ensureTable();
   await getPool().query(
-    "INSERT INTO products (name, price, description) VALUES ($1, $2, $3)",
-    [name, price, description]
+    "INSERT INTO products (name, price, description, image_url) VALUES ($1, $2, $3, $4)",
+    [name, price, description, imageUrl]
   );
 }
 
 export async function pingDatabase(): Promise<void> {
   await getPool().query("SELECT 1");
+}
+
+/** Menghapus produk dan mengembalikan URL fotonya (jika ada). */
+export async function deleteProductById(id: number): Promise<string | null> {
+  await ensureTable();
+  const { rows } = await getPool().query<{ image_url: string | null }>(
+    "DELETE FROM products WHERE id = $1 RETURNING image_url",
+    [id]
+  );
+  return rows[0]?.image_url ?? null;
 }
