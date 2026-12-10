@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pawon: #7f3a1c;
+  --color-pawon-dark: #5f2a12;
+  --color-bara: #ec2127;
+  --color-api: #f99b1c;
+  --color-kertas: #fbf8f6;
+  --font-serif-pawon: Cambria, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+body {
+  background: var(--color-kertas);
+  color: #2a1a12;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-api);
+  outline-offset: 2px;
+}
