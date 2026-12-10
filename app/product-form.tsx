@@ -75,6 +75,20 @@ export default function ProductForm() {
         />
       </div>
 
+      <div>
+        <label htmlFor="image" className="mb-1 block text-sm font-medium">
+          Foto <span className="font-normal text-stone-500">(opsional)</span>
+        </label>
+        <input
+          id="image"
+          name="image"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className={`${field} file:mr-3 file:rounded-md file:border-0 file:bg-stone-100 file:px-3 file:py-1.5 file:text-sm`}
+        />
+        <p className="mt-1 text-xs text-stone-500">JPG, PNG, atau WebP. Maksimal 4 MB.</p>
+      </div>
+
       <button
         type="submit"
         disabled={pending}

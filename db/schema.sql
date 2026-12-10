@@ -5,8 +5,12 @@ CREATE TABLE IF NOT EXISTS products (
   name        VARCHAR(100) NOT NULL,
   price       INTEGER      NOT NULL CHECK (price > 0),
   description TEXT         NOT NULL DEFAULT '',
+  image_url   TEXT,
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+-- Jika tabel sudah dibuat sebelum fitur foto, jalankan ini:
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 -- Data awal (opsional)
 INSERT INTO products (name, price, description) VALUES
